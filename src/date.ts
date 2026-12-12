@@ -36,6 +36,11 @@ let DATE_TIME_RE = /^(\d{4}-\d{2}-\d{2})?[Tt ]?(?:(\d{2}):\d{2}(?::\d{2}(?:\.\d+
 /** @internal */
 export type TomlDateFastTypeId = /* OFFSET */ 1 | /* PLAIN DT */ 2 | /* PLAIN D */ 3  | /* PLAIN T */ 4
 
+function daysInMonth(year: number, month: number): number {
+	if (month === 2) return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28
+	return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31
+}
+
 export class TomlDate extends Date {
 	#hasDate = false
 	#hasTime = false
@@ -102,6 +107,11 @@ export class TomlDate extends Date {
 					date = ''
 				}
 			}
+		}
+
+		// Date.parse rolls a day past the end of the month over into the next month
+		if (hasDate && date && typeof date === 'string' && +date.slice(8, 10) > daysInMonth(+date.slice(0, 4), +date.slice(5, 7))) {
+			date = ''
 		}
 
 		super(date)

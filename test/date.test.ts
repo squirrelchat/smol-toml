@@ -27,6 +27,7 @@
  */
 
 import { expect, it } from 'vitest'
+import { parse } from '../src/index.ts'
 import { TomlDate } from '../src/date.ts'
 
 it('does properly handle date offsets', () => {
@@ -45,3 +46,27 @@ it('handles extreme datetimes', () => {
 	expect(new TomlDate('9999-12-31 23:59:59').toISOString()).toBe('9999-12-31T23:59:59.000')
 	expect(new TomlDate('9999-12-31').toISOString()).toBe('9999-12-31')
 })
+
+it('rejects a day past the end of its month', () => {
+	for (const date of ['2100-02-29', '1988-02-30', '2023-04-31', '2023-06-31', '2023-09-31', '2023-11-31', '2023-02-29']) {
+		expect(new TomlDate(date).isValid(), date).toBe(false)
+		expect(new TomlDate(date + 'T15:15:15').isValid(), date).toBe(false)
+		expect(new TomlDate(date + 'T15:15:15Z').isValid(), date).toBe(false)
+		expect(new TomlDate(date + ' 15:15:15+02:00').isValid(), date).toBe(false)
+	}
+})
+
+it('accepts the last day of every month, including a leap day', () => {
+	for (const date of ['2024-02-29', '2000-02-29', '2023-02-28', '2023-04-30', '2023-01-31', '2023-12-31']) {
+		expect(new TomlDate(date).isValid(), date).toBe(true)
+		expect(new TomlDate(date).toISOString()).toBe(date)
+	}
+})
+
+it('refuses to parse a day past the end of its month', () => {
+	expect(() => parse('a = 2100-02-29')).toThrow('invalid date')
+	expect(() => parse('a = 1988-02-30T15:15:15Z')).toThrow('invalid date')
+	expect(() => parse('a = 2023-04-31T15:15:15')).toThrow('invalid date')
+	expect(parse('a = 2024-02-29').a).toEqual(new TomlDate('2024-02-29'))
+})
+
