@@ -32,6 +32,7 @@ let HAS_WELLFORMED = !!(''.isWellFormed)
 type ExtendedType = ReturnType<typeof extendedTypeOf>
 function extendedTypeOf(obj: any) {
 	let type = typeof obj
+	if (obj === null) return 'null'
 	if (type === 'object') {
 		if (Array.isArray(obj)) return 'array'
 		if (typeof obj.getUTCDate === 'function' && obj instanceof Date) return 'date'
@@ -99,6 +100,9 @@ function stringifyValue(val: any, type: ExtendedType, depth: number, numberAsFlo
 		case 'date':
 			if (isNaN(val.getTime())) throw new TypeError('cannot serialize invalid date')
 			return val.toISOString()
+
+		case 'null':
+			throw new TypeError('cannot serialize null values')
 
 		case 'object':
 			return stringifyInlineTable(val, depth, numberAsFloat, strictTemporal)

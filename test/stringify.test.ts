@@ -502,3 +502,18 @@ describe.skipIf(!globalThis.Temporal)('Temporal', () => {
 		expect(() => fmt(TEST_DATE_TIME_OFFSET.toPlainDate().withCalendar(ANY_NON_STD_CAL))).toThrow(/non-default calendar.*Temporal strict mode/)
 	})
 })
+
+it('rejects null values in arrays with a clear error', () => {
+	expect(() => stringify({ a: [null] })).toThrow(
+		new TypeError('arrays cannot contain null or undefined values'),
+	)
+	expect(() => stringify({ a: [[null]] })).toThrow(
+		new TypeError('arrays cannot contain null or undefined values'),
+	)
+})
+
+it('rejects a null top-level value with a clear error', () => {
+	expect(() => stringify(null)).toThrow(
+		new TypeError('stringify can only be called with an object'),
+	)
+})
