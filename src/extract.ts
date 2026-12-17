@@ -287,6 +287,19 @@ function parseDate(ctx: ParseContext, c: number, endChr: number | undefined) {
 		}
 
 		if (c === 0x2b /* + */ || c === 0x2d /* - */) {
+			// The offset must be exactly [+-]HH:MM. Without this check, a colon-less
+			// offset at the very end of the document (`...+0530`) was sliced short and
+			// accepted, then written back by stringify as a different, invalid value.
+			if (
+				!isDigit(ctx.s.charCodeAt(ctx.p + 1)) ||
+				!isDigit(ctx.s.charCodeAt(ctx.p + 2)) ||
+				ctx.s.charCodeAt(ctx.p + 3) !== 0x3a /* : */ ||
+				!isDigit(ctx.s.charCodeAt(ctx.p + 4)) ||
+				!isDigit(ctx.s.charCodeAt(ctx.p + 5))
+			) {
+				TomlError.x('invalid date-time: offset must be +HH:MM or -HH:MM', ctx, startPtr)
+			}
+
 			// Temporal's ZonedDateTime is weird asf when it comes to dealing with traditional offsets...
 			// It's 1.2x faster to allocate a new string to pass to ZDT than use Instant.toZonedDateTimeISO
 			let t = ctx.s.slice(startPtr, ctx.p += 6)

@@ -637,3 +637,12 @@ t5-4 = { a = { constructor = 1, b = 2 }, c = 3 }
 		expect(() => parse(doc, { unsafeKeyBehaviour: 'throw' })).toThrow(TomlError)
 	})
 })
+
+it('rejects a datetime offset without a colon', () => {
+	// The offset must be +HH:MM or -HH:MM. At the very end of the document the
+	// short offset used to be accepted, then written back as a different time.
+	expect(() => parse('a = 2000-01-01T00:00:00+0530')).toThrow(TomlError)
+	expect(() => parse('a = 2000-01-01T00:00:00+0530\n')).toThrow(TomlError)
+	expect(() => parse('a = 2000-01-01T00:00:00-08')).toThrow(TomlError)
+	expect(parse('a = 2000-01-01T00:00:00+05:30').a).toEqual(new Date('2000-01-01T00:00:00+05:30'))
+})
