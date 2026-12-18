@@ -500,6 +500,40 @@ meow = "nya"
 			},
 		})
 	})
+
+	// https://github.com/squirrelchat/smol-toml/issues/76
+	// https://github.com/marzer/tomlplusplus/issues/113
+	// https://github.com/toml-rs/toml/issues/1106
+	// https://github.com/toml-lang/toml/issues/769
+	it('does NOT reject additions via dotted keys to *implicitly* created tables by a dotted header', () => {
+		const doc = `
+[fruit.apple.texture]
+smooth = true
+
+[fruit]
+apple.color = "red"
+apple.taste.sweet = true
+`
+
+		expect(parse(doc)).toStrictEqual({
+			__proto__: null,
+			fruit: {
+				__proto__: null,
+				apple: {
+					__proto__: null,
+					color: 'red',
+					taste: {
+						__proto__: null,
+						sweet: true,
+					},
+					texture: {
+						__proto__: null,
+						smooth: true,
+					},
+				},
+			},
+		})
+	})
 })
 
 describe('JS\'s quirky props', () => {
