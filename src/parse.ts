@@ -79,7 +79,7 @@ function peekTable(ctx: ParseContext, key: string[], table: TomlTable, meta: Met
 			t = hasOwn! ? t[k!] : (t[k!] = Object.create(null))
 			m = (state = m[k!]!).c
 
-			if (type === Type.DOTTED && (state.t === Type.EXPLICIT || state.t === Type.ARRAY)) {
+			if (type === Type.DOTTED && state.d) {
 				return null
 			}
 
