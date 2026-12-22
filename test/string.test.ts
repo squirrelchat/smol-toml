@@ -100,6 +100,15 @@ it('handles escaped line returns in multiline', () => {
 	expect(parseString('"""this is a \\    \nmultiline string that has no real linebreak"""', 0)).toStrictEqual(['this is a multiline string that has no real linebreak', 65])
 })
 
+it('keeps quotes that directly follow an escaped line return and end a multiline string', () => {
+	expect(parseString('"""one quote\\\n""""', 0)).toStrictEqual(['one quote"', 18])
+	expect(parseString('"""two quotes\\\n"""""', 0)).toStrictEqual(['two quotes""', 20])
+	expect(parseString('"""one quote\\\r\n\r\n   """"', 0)).toStrictEqual(['one quote"', 24])
+	expect(parseString('"""\\\n""""', 0)).toStrictEqual(['"', 9])
+
+	expect(parseString('"""no quote\\\n"""', 0)).toStrictEqual(['no quote', 16])
+})
+
 it('trims initial whitespace in multiline strings', () => {
 	expect(parseString('"""\nuwu"""', 0)).toStrictEqual(['uwu', 10])
 	expect(parseString('"""\r\nuwu"""', 0)).toStrictEqual(['uwu', 11])

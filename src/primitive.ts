@@ -70,18 +70,18 @@ export function parseString(ctx: ParseContext): string {
 		// The string might terminate while we're parsing through a newline escape.
 		// It must have encountered a newline; otherwise, it'll simply fail in another branch.
 		else if ((!state || state === 3) && c === first && (!isMultiline || (ctx.s.charCodeAt(ctx.p + 1) === first && ctx.s.charCodeAt(ctx.p + 2) === first))) {
+			// If we're in a newline escape still, then the string resumes here. All it can have left is the 1-2 quotes below.
+			if (state) sliceStart = ctx.p
+
 			if (isMultiline) {
 				// If the string ends with 4-5 quotes, then the first 1-2 are part of the string
 				if (ctx.s.charCodeAt(ctx.p + 3) === first) ctx.p++
 				if (ctx.s.charCodeAt(ctx.p + 3) === first) ctx.p++
 			}
 
-			// If we're in a newline escape still, then there's nothing to add.
-			if (!state) {
-				// Avoid a useless concat operation if the string can be used as-is.
-				let s = ctx.s.slice(sliceStart, ctx.p)
-				parsed = parsed ? parsed + s : s
-			}
+			// Avoid a useless concat operation if the string can be used as-is.
+			let s = ctx.s.slice(sliceStart, ctx.p)
+			parsed = parsed ? parsed + s : s
 
 			ctx.p += isMultiline ? 3 : 1
 			return parsed
