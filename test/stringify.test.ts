@@ -378,6 +378,12 @@ it('ignores null and undefined on objects', () => {
 	expect(stringify(testObj)).toBe('c = 1\n')
 })
 
+it('ignores null and undefined on objects inside arrays', () => {
+	expect(stringify({ a: [ { b: null, c: 1, d: void 0 }, 2 ] })).toBe('a = [ { c = 1 }, 2 ]\n')
+	expect(stringify({ a: [ { b: void 0 }, 2 ] })).toBe('a = [ {}, 2 ]\n')
+	expect(stringify({ a: [ 1, { b: { c: null, d: 'x' } } ] })).toBe('a = [ 1, { b = { d = "x" } } ]\n')
+})
+
 it('rejects null and undefined in arrays', () => {
 	expect(() => stringify({ a: [1, null, 2] })).toThrow(TypeError)
 	expect(() => stringify({ a: [1, void 0, 2] })).toThrow(TypeError)

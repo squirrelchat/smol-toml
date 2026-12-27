@@ -146,17 +146,17 @@ function stringifyValue(val: any, type: ExtendedType, depth: number, numberAsFlo
 
 function stringifyInlineTable(obj: any, depth: number, numberAsFloat: boolean, strictTemporal: boolean) {
 	let keys = Object.keys(obj)
-	if (keys.length === 0) return '{}'
 
-	let res = '{ '
+	let res = ''
 	for (let i = 0; i < keys.length; i++) {
 		let k = keys[i]!
-		if (i) res += ', '
+		if (obj[k] === null || obj[k] === void 0) continue
+		if (res) res += ', '
 
 		res += formatKey(k) + ' = ' + stringifyValue(obj[k], extendedTypeOf(obj[k]), depth - 1, numberAsFloat, strictTemporal)
 	}
 
-	return res + ' }'
+	return res ? `{ ${res} }` : '{}'
 }
 
 function stringifyArray(array: any[], depth: number, numberAsFloat: boolean, strictTemporal: boolean) {
